@@ -1,108 +1,51 @@
-# Getting Started app for Discord
+# HDH Bot — Het Dichte Huis Discord Bot
 
-This project contains a basic rock-paper-scissors-style Discord app written in JavaScript, built for the [getting started guide](https://discord.com/developers/docs/getting-started).
+A lightweight Discord bot for the Het Dichte Huis household. Pure Node.js stdlib — **no npm installs, no dependencies**. Uses the Discord gateway over WebSocket (no public URL or tunnel needed).
 
-![Demo of app](https://github.com/discord/discord-example-app/raw/main/assets/getting-started-demo.gif?raw=true)
+## Requirements
 
-## Project structure
-Below is a basic overview of the project structure:
+- Node.js 18+ (global `fetch`), Node 21+ preferred (global `WebSocket`)
+- A machine with open internet access (the companion sandbox **cannot** reach Discord — run this on your own machine)
 
-```
-├── examples    -> short, feature-specific sample apps
-│   ├── app.js  -> finished app.js code
-│   ├── button.js
-│   ├── command.js
-│   ├── modal.js
-│   ├── selectMenu.js
-├── .env.sample -> sample .env file
-├── app.js      -> main entrypoint for app
-├── commands.js -> slash command payloads + helpers
-├── game.js     -> logic specific to RPS
-├── utils.js    -> utility functions and enums
-├── package.json
-├── README.md
-└── .gitignore
-```
+## Setup
 
-## Running app locally
+### 1. Create the Discord app
 
-Before you start, you'll need to install [NodeJS](https://nodejs.org/en/download/) and [create a Discord app](https://discord.com/developers/applications) with the proper permissions:
-- `applications.commands`
-- `bot` (with Send Messages enabled)
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
+2. Create a new application
+3. Under **Bot**: enable the bot, reset the token, copy it
+4. Under **General Information**: copy the Application ID
+5. Under **OAuth2 → URL Generator**: select scopes `bot` + `applications.commands`, permissions `Send Messages`, `View Channels`, `Read Message History`
+6. Open the generated URL, select your server, authorize
 
+### 2. Set environment variables
 
-Configuring the app is covered in detail in the [getting started guide](https://discord.com/developers/docs/getting-started).
-
-### Setup project
-
-First clone the project:
-```
-git clone https://github.com/discord/discord-example-app.git
+```bash
+export DISCORD_APP_ID=your_app_id
+export DISCORD_TOKEN=your_bot_token
 ```
 
-Then navigate to its directory and install dependencies:
-```
-cd discord-example-app
-npm install
-```
-### Get app credentials
+(`DISCORD_PUBLIC_KEY` is not needed for gateway mode.)
 
-Fetch the credentials from your app's settings and add them to a `.env` file (see `.env.sample` for an example). You'll need your app ID (`APP_ID`), bot token (`DISCORD_TOKEN`), and public key (`PUBLIC_KEY`).
+### 3. Run
 
-Fetching credentials is covered in detail in the [getting started guide](https://discord.com/developers/docs/getting-started).
-
-> 🔑 Environment variables can be added to the `.env` file in Glitch or when developing locally, and in the Secrets tab in Replit (the lock icon on the left).
-
-### Install slash commands
-
-The commands for the example app are set up in `commands.js`. All of the commands in the `ALL_COMMANDS` array at the bottom of `commands.js` will be installed when you run the `register` command configured in `package.json`:
-
-```
-npm run register
+```bash
+node bot.js
 ```
 
-### Run the app
+## Commands
 
-After your credentials are added, go ahead and run the app:
+| Command | Description |
+|---------|-------------|
+| `/ping` | Smoke test — is the bot awake? |
+| `/rules` | Serves the house canvas — the rules of Het Dichte Huis |
+| `/cushion <claim>` | Adjudicates a seat dispute in the blanket pile |
 
-```
-node app.js
-```
+## Architecture
 
-> ⚙️ A package [like `nodemon`](https://github.com/remy/nodemon), which watches for local changes and restarts your app, may be helpful while locally developing.
+- **Gateway WebSocket** — connects outbound to Discord, no webhook URL or tunnel needed
+- **Auto-reconnect** — reconnects with session resume on disconnect
+- **Slash commands** — registered globally on READY
+- **No dependencies** — pure Node.js stdlib
 
-If you aren't following the [getting started guide](https://discord.com/developers/docs/getting-started), you can move the contents of `examples/app.js` (the finished `app.js` file) to the top-level `app.js`.
-
-### Set up interactivity
-
-The project needs a public endpoint where Discord can send requests. To develop and test locally, you can use something like [`ngrok`](https://ngrok.com/) to tunnel HTTP traffic.
-
-Install ngrok if you haven't already, then start listening on port `3000`:
-
-```
-ngrok http 3000
-```
-
-You should see your connection open:
-
-```
-Tunnel Status                 online
-Version                       2.0/2.0
-Web Interface                 http://127.0.0.1:4040
-Forwarding                    https://1234-someurl.ngrok.io -> localhost:3000
-
-Connections                  ttl     opn     rt1     rt5     p50     p90
-                              0       0       0.00    0.00    0.00    0.00
-```
-
-Copy the forwarding address that starts with `https`, in this case `https://1234-someurl.ngrok.io`, then go to your [app's settings](https://discord.com/developers/applications).
-
-On the **General Information** tab, there will be an **Interactions Endpoint URL**. Paste your ngrok address there, and append `/interactions` to it (`https://1234-someurl.ngrok.io/interactions` in the example).
-
-Click **Save Changes**, and your app should be ready to run 🚀
-
-## Other resources
-- Read **[the documentation](https://discord.com/developers/docs/intro)** for in-depth information about API features.
-- Browse the `examples/` folder in this project for smaller, feature-specific code examples
-- Join the **[Discord Developers server](https://discord.gg/discord-developers)** to ask questions about the API, attend events hosted by the Discord API team, and interact with other devs.
-- Check out **[community resources](https://discord.com/developers/docs/topics/community-resources#community-resources)** for language-specific tools maintained by community members.
+Emily's bot runs the same pattern with different commands (`/test`, `/forge`, `/coin`, `/threshold`). Two bots, two processes, same architecture.
